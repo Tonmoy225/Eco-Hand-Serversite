@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import generateToken from "../utils/generateToken.js";
+import { getCookieOptions, getClearCookieOptions } from "../utils/cookieOptions.js";
 
 // @desc    Register new user
 // @route   POST /api/auth/register
@@ -21,12 +22,7 @@ export const registerUser = async (req, res, next) => {
     const token = generateToken(user._id);
 
     res
-      .cookie("token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-      })
+      .cookie("token", token, getCookieOptions())
       .status(201)
       .json({
         _id: user._id,
@@ -55,12 +51,7 @@ export const loginUser = async (req, res, next) => {
     const token = generateToken(user._id);
 
     res
-      .cookie("token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-      })
+      .cookie("token", token, getCookieOptions())
       .json({
         _id: user._id,
         name: user.name,
@@ -77,7 +68,7 @@ export const loginUser = async (req, res, next) => {
 // @route   POST /api/auth/logout
 // @access  Private
 export const logoutUser = (req, res) => {
-  res.cookie("token", "", { httpOnly: true, expires: new Date(0) });
+  res.cookie("token", "", getClearCookieOptions());
   res.json({ message: "Logged out successfully" });
 };
 

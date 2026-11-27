@@ -1,8 +1,3 @@
-import dns from 'dns';
-dns.setServers(['8.8.8.8', '1.1.1.1']);
-
-
-
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -18,21 +13,39 @@ import miscRoutes from "./routes/miscRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 
 dotenv.config();
-connectDB();
+
+// Fail loudly in the logs if the two variables login depends on are missing.
+for (const key of ["MONGO_URI", "JWT_SECRET"]) {
+  if (!process.env[key]) console.warn(`⚠️  Missing environment variable: ${key}`);
+}
+
+// Allowed browser origins for direct (cross-origin) API calls.
+// Vercel preview/production URLs are always allowed so every deployment works.
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  "http://localhost:5173",
+  "http://localhost:3000",
+].filter(Boolean);
+
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true; // server-to-server / curl / health checks
+  if (allowedOrigins.includes(origin)) return true;
+  return /^https?:\/\/(.*\.)?vercel\.app$/.test(origin);
+};
+
+const corsOptions = {
+  origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
+  credentials: true,
+};
 
 const app = express();
 
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
-    credentials: true,
-  })
-);
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Health check
+// Health check (also useful for Render/Vercel uptime checks)
 app.get("/", (req, res) => res.json({ message: "🌱 EcoHand API is running" }));
 
 // Routes
@@ -47,4 +60,8 @@ app.use(notFound);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
+
+// Start listening immediately (keeps platform health checks happy) while the
+// database connection is established/retried in the background.
+connectDB();
 app.listen(PORT, () => console.log(`🚀 EcoHand server running on port ${PORT}`));
