@@ -48,6 +48,8 @@ const postSchema = new mongoose.Schema(
     shareCount: { type: Number, default: 0 },
 
     isFeatured: { type: Boolean, default: false },
+    // Marks records created by `npm run seed` so they can be reset/removed safely.
+    isDemo: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

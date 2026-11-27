@@ -33,6 +33,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ["user", "admin"], default: "user" },
     isVerified: { type: Boolean, default: false },
     ecoScore: { type: Number, default: 0 }, // gamified eco-impact points
+    isDemo: { type: Boolean, default: false }, // created by `npm run seed`
   },
   { timestamps: true }
 );
