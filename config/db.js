@@ -8,7 +8,10 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const connectDB = async () => {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
+      // Force the database name so a URI without "/ecohand" cannot silently
+      // fall back to MongoDB's default `test` database on any deployment.
       const conn = await mongoose.connect(process.env.MONGO_URI, {
+        dbName: process.env.MONGO_DB_NAME || "ecohand",
         serverSelectionTimeoutMS: 10000,
       });
       console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
